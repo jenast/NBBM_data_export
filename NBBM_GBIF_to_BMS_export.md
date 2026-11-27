@@ -2,29 +2,32 @@ Data export from the Norwegian Bumblebee and Butterfly Monitoring
 program
 ================
 Jens Åström
-10 November, 2024
+27 November, 2026
 
 **With data formatting for the European Butterfly Monitoring Scheme**
 
-**Verified to work with the 2024 published version of the data
-(exporting data from 2009 - 2023 to the eBMS format). Note that there
-seems to be a discrepancy with the earlier data version in GBIF, where
-we now have fewer occurrence records exported to GBIF. I’ve checked and
-the number of lepidoptera records match the earlier data version. The
-bumblebee records doesn’t display any obvious errors either. The source
-of the discrepancy remains to be found. It could have something to do
-with changes in how we report zero occurrences. In any case, the
-lepidoptera data should conform to the earlier exports.**
+**Verified to work with the 2026 published version of the data
+(exporting data from 2009 - 2026 to the eBMS format). This data version
+introduces storing the environmental variables in the extended
+Measurements or Facts extension, as well as providing a species
+tick-list (taxonomic scope) of the survey through the Humboldt extention
+for ecological inventories. Essential output files are unaltered.**
 
 ``` r
-#We also load tidyverse, which doesn't format well in markdown. Not shown.
+suppressPackageStartupMessages({
+require(tidyverse)
+require(NinaR)  
 require(DBI)
 require(RPostgres)
 require(sf)
 require(maps)
 require(tidyjson)
 require(xml2)
+})
 ```
+
+    ## Error: package or namespace load failed for 'tidyjson':
+    ##  object 'at_depth' is not exported by 'namespace:purrr'
 
 # Introduction
 
@@ -89,10 +92,10 @@ gbif_citation <- meta$eml$additionalMetadata$metadata$gbif$citation[[1]] # extra
 
 The citation to use is then:
 
-- Åström S, Åström J (2024). Bumblebees and butterflies in Norway.
-  Version 1.8. Norwegian Institute for Nature Research. Sampling event
+- Gohli J, Åström J (2026). Bumblebees and butterflies in Norway.
+  Version 1.13. Norwegian Institute for Nature Research. Sampling event
   dataset <https://doi.org/10.15468/mpsa4g> accessed via GBIF.org on
-  2024-11-10.
+  2026-11-27.
 
 # Fetching the raw-data from GBIF
 
@@ -175,7 +178,7 @@ occurrenceRaw <- read_delim("GBIF_data/occurrence.txt",
                        )
 ```
 
-    ## Rows: 37562 Columns: 19
+    ## Rows: 50199 Columns: 19
     ## ── Column specification ────────────────────────────────────────────────────────
     ## Delimiter: "\t"
     ## chr  (16): id, basisOfRecord, occurrenceID, lifeStage, occurrenceStatus, eve...
@@ -225,20 +228,20 @@ lepiRaw <- occurrenceRaw %>%
 lepiRaw
 ```
 
-    ## # A tibble: 17,257 × 19
+    ## # A tibble: 23,032 × 19
     ##    id       modified            basisOfRecord occurrenceID individualCount sex  
     ##    <chr>    <dttm>              <chr>         <chr>                  <dbl> <lgl>
-    ##  1 d9f0548… 2023-06-07 14:06:40 HumanObserva… d4d10543-60…               1 NA   
-    ##  2 868a1db… 2023-06-07 14:06:40 HumanObserva… 72afc997-69…               1 NA   
-    ##  3 4581bbc… 2023-06-07 14:06:40 HumanObserva… 5033c232-4a…               1 NA   
-    ##  4 d9a5d09… 2023-06-07 14:06:40 HumanObserva… 93e02916-83…               1 NA   
-    ##  5 cfdbcf5… 2023-06-07 14:06:40 HumanObserva… 79b11b52-8a…               1 NA   
-    ##  6 bc1167c… 2023-06-07 14:06:40 HumanObserva… a76a96f0-25…               5 NA   
-    ##  7 265b35b… 2023-06-07 14:06:40 HumanObserva… 6c42b4ba-c0…               1 NA   
-    ##  8 2415295… 2023-06-07 14:06:40 HumanObserva… 2737c159-d3…               1 NA   
-    ##  9 2cbdf3f… 2023-06-07 14:06:40 HumanObserva… 9738b3c6-bb…               3 NA   
-    ## 10 2cbdf3f… 2023-06-07 14:06:40 HumanObserva… 8d29e885-08…               1 NA   
-    ## # ℹ 17,247 more rows
+    ##  1 21c3285… 2024-11-20 14:27:17 HumanObserva… b37afe84-c5…               1 NA   
+    ##  2 a67e8aa… 2024-11-20 14:27:17 HumanObserva… 01ed6e5b-4e…               2 NA   
+    ##  3 9816e96… 2024-11-20 14:27:17 HumanObserva… 68d07216-fc…               1 NA   
+    ##  4 0b21a66… 2024-11-20 14:27:17 HumanObserva… 9b3dd6e9-20…               2 NA   
+    ##  5 2cd2958… 2024-11-21 14:33:46 HumanObserva… 902a7c67-cd…               1 NA   
+    ##  6 eb2e5ae… 2024-11-20 14:27:17 HumanObserva… 6f1855c2-10…               1 NA   
+    ##  7 cfcb27b… 2024-11-20 14:27:17 HumanObserva… 0a8b41f5-61…               8 NA   
+    ##  8 fe9a43d… 2024-11-20 14:27:17 HumanObserva… 967f52d5-6a…               5 NA   
+    ##  9 f639a1b… 2024-11-20 14:27:17 HumanObserva… 6d37340d-9c…               1 NA   
+    ## 10 a319705… 2024-11-20 14:27:17 HumanObserva… 6c570966-c4…               1 NA   
+    ## # ℹ 23,022 more rows
     ## # ℹ 13 more variables: lifeStage <chr>, occurrenceStatus <chr>, eventID <chr>,
     ## #   taxonID <chr>, scientificName <chr>, kingdom <chr>, phylum <chr>,
     ## #   class <chr>, order <chr>, family <chr>, genus <chr>, specificEpithet <chr>,
@@ -247,49 +250,76 @@ lepiRaw
 ## Extract the data that didn’t fit into the GBIF standard
 
 We have additional information that don’t fit into the GBIF data format.
-These are bundled together in to a JSON-string in a GBIF column named
-“dynamicProperties”. We need to spread this content into separate
-columns.
+In previous data versions, these were bundled together in to a
+JSON-string in a GBIF column named “dynamicProperties”. Now they are
+included more robustly throught the extended Measurements or Facts
+extention (eMoF). This comes in a separate file in the data download
 
 ``` r
-sectionEventRaw %>% 
-  select(dynamicProperties) %>% 
-  head(1)
+eMoF_raw <- read_delim("./GBIF_data/extendedmeasurementorfact.txt",
+                       delim = "\t",
+                       locale = locale(encoding = "UTF-8"))
 ```
 
-    ## # A tibble: 1 × 1
-    ##   dynamicProperties                                                             
-    ##   <chr>                                                                         
-    ## 1 "{\"observerID\" : \"f35304ca-96ed-434f-9a3b-8b9ccf804127\", \"habitatType\" …
-
-Here, we split out the json string (dynamicProperties) into a separate
-table, and join it back to the original data afterwards. This takes
-about 30 seconds on a pretty fast machine. I tried various json-packages
-earlier with varying success, but this works and should be stable.
+    ## Rows: 276945 Columns: 9
+    ## ── Column specification ────────────────────────────────────────────────────────
+    ## Delimiter: "\t"
+    ## chr (9): id, measurementID, measurementType, measurementTypeID, measurementV...
+    ## 
+    ## ℹ Use `spec()` to retrieve the full column specification for this data.
+    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 
 ``` r
-system.time({
-sectionEvent <- sectionEventRaw %>% 
-  collect() %>% 
-  mutate(`document.id` = 1:nrow(.))
-
-tempDynamic <- sectionEventRaw %>% 
-  #head() %>% 
-  select(dyn = dynamicProperties) %>% 
-  collect() %>% 
-  unlist() %>% 
-  spread_all()  %>% 
-  as_tibble()
-
-
-sectionEvent <- sectionEvent %>% 
-  left_join(tempDynamic,
-            by = c("document.id" = "document.id"))
-})
+eMoF_raw
 ```
 
-    ##    user  system elapsed 
-    ##  22.510   4.838  19.632
+    ## # A tibble: 276,945 × 9
+    ##    id           measurementID measurementType measurementTypeID measurementValue
+    ##    <chr>        <chr>         <chr>           <chr>             <chr>           
+    ##  1 00004674-02… 00004674-02c… cloud_area_fra… http://vocab.ner… 50              
+    ##  2 00004674-02… 00004674-02c… air_temperature http://vocab.ner… 17.5            
+    ##  3 00004674-02… 00004674-02c… flower_cover    <NA>              1               
+    ##  4 00004674-02… 00004674-02c… observer_UUID   <NA>              f35304ca-96ed-4…
+    ##  5 00004674-02… 00004674-02c… habitat_type    <NA>              Forest          
+    ##  6 00007c99-25… 00007c99-259… habitat_type    <NA>              Forest          
+    ##  7 00007c99-25… 00007c99-259… observer_UUID   <NA>              9b98f4cf-9e65-4…
+    ##  8 00007c99-25… 00007c99-259… cloud_area_fra… http://vocab.ner… 10              
+    ##  9 00007c99-25… 00007c99-259… flower_cover    <NA>              1               
+    ## 10 00007c99-25… 00007c99-259… air_temperature http://vocab.ner… 18              
+    ## # ℹ 276,935 more rows
+    ## # ℹ 4 more variables: measurementUnit <chr>, measurementUnitID <chr>,
+    ## #   measurementMethod <chr>, measurementRemarks <chr>
+
+Here, the “id” column refers to the “eventID” column in the events
+table. But first we need to make this long column into a wider format,
+to get the different types of measurements their own column. We will
+skip the additional metadata and just go use the values, following the
+naming convention from earlier version of this script.
+
+``` r
+eMoF_wider <- eMoF_raw |> 
+  select(id,
+         measurementType,
+         measurementValue) |> 
+  pivot_wider(id_cols = id,
+              names_from = measurementType,
+              values_from= measurementValue) |> 
+  select(id,
+         observerID = observer_UUID,
+         habitatType = habitat_type,
+         `cloudCover%` = cloud_area_fraction,
+         temperatureCelsius = air_temperature,
+         flowerCover0123 = flower_cover
+         )
+```
+
+This can then be joined with the “sectionEvents”.
+
+``` r
+sectionEvent <- sectionEventRaw |> 
+  left_join(eMoF_wider,
+            by = "id")
+```
 
 The new columns contain a habitat type classification, cloud cover in %,
 temperature, and a 4 level classification of the total flower cover for
@@ -307,13 +337,13 @@ sectionEvent %>%
 
     ## # A tibble: 6 × 5
     ##   observerID        habitatType `cloudCover%` temperatureCelsius flowerCover0123
-    ##   <chr>             <chr>               <dbl>              <dbl>           <dbl>
-    ## 1 f35304ca-96ed-43… forest                 50               17.5               1
-    ## 2 9b98f4cf-9e65-41… forest                 10               18                 1
-    ## 3 ef323094-1f26-48… grassland               0               27                 1
-    ## 4 a6495896-d41b-49… forest                 30               20                 1
-    ## 5 e67031d2-1c93-44… grassland               0               23                 3
-    ## 6 ef323094-1f26-48… forest                 40               21                 1
+    ##   <chr>             <chr>       <chr>         <chr>              <chr>          
+    ## 1 f35304ca-96ed-43… Forest      50            17.5               1              
+    ## 2 9b98f4cf-9e65-41… Forest      10            18                 1              
+    ## 3 ef323094-1f26-48… Grassland   0             27                 1              
+    ## 4 56239ba0-9c93-40… Grassland   50            18                 1              
+    ## 5 812b2ba2-5065-42… Grassland   0             24                 0              
+    ## 6 268f004a-9848-4f… Forest      20            17                 1
 
 ## Split the event times into start and end times
 
@@ -340,20 +370,20 @@ sectionEvent %>%
          end_time)
 ```
 
-    ## # A tibble: 41,193 × 2
+    ## # A tibble: 55,389 × 2
     ##    start_time          end_time           
     ##    <dttm>              <dttm>             
     ##  1 2016-06-28 15:12:00 2016-06-28 15:18:00
     ##  2 2011-05-10 11:49:00 2011-05-10 11:52:00
     ##  3 2021-06-02 16:26:00 2021-06-02 16:28:00
-    ##  4 2018-06-23 15:12:00 2018-06-23 15:18:00
-    ##  5 2009-06-23 15:53:00 2009-06-23 15:57:00
-    ##  6 2012-07-27 14:54:00 2012-07-27 14:59:00
-    ##  7 2017-08-13 13:40:00 2017-08-13 13:42:00
-    ##  8 NA                  NA                 
-    ##  9 NA                  NA                 
-    ## 10 2018-06-24 15:35:00 2018-06-24 15:43:00
-    ## # ℹ 41,183 more rows
+    ##  4 2026-07-12 17:35:00 2026-07-12 17:37:00
+    ##  5 2025-06-14 15:11:00 2025-06-14 15:12:00
+    ##  6 2026-08-04 15:14:00 2026-08-04 15:18:00
+    ##  7 2018-06-23 15:12:00 2018-06-23 15:18:00
+    ##  8 2009-06-23 15:53:00 2009-06-23 15:57:00
+    ##  9 2025-08-16 10:24:00 2025-08-16 10:26:00
+    ## 10 2012-07-27 14:54:00 2012-07-27 14:59:00
+    ## # ℹ 55,379 more rows
 
 We split the times for the parent events the same way (“transects” in
 BMS lingo). Surveying an entire “transect” of 1000m can take anywhere
@@ -377,20 +407,20 @@ transectEvent %>%
          end_time)
 ```
 
-    ## # A tibble: 2,084 × 2
+    ## # A tibble: 2,805 × 2
     ##    start_time          end_time           
     ##    <dttm>              <dttm>             
-    ##  1 2011-06-30 14:55:00 2011-06-30 16:14:00
-    ##  2 2013-07-20 12:15:00 2013-07-20 13:20:00
-    ##  3 2016-06-09 13:00:00 2016-06-09 17:30:00
-    ##  4 2021-05-17 12:45:00 2021-05-17 14:51:00
-    ##  5 2011-08-03 13:10:00 2011-08-03 14:30:00
-    ##  6 2014-05-22 12:30:00 2014-05-22 14:30:00
-    ##  7 2021-06-02 14:30:00 2021-06-02 15:12:00
-    ##  8 2014-07-10 14:54:00 2014-07-10 16:38:00
-    ##  9 2019-06-29 13:30:00 2019-06-29 14:30:00
-    ## 10 NA                  NA                 
-    ## # ℹ 2,074 more rows
+    ##  1 2025-08-18 12:47:59 2025-08-18 13:58:00
+    ##  2 2011-06-30 14:55:00 2011-06-30 16:14:00
+    ##  3 2026-08-21 12:00:00 2026-08-21 13:45:00
+    ##  4 2013-07-20 12:15:00 2013-07-20 13:20:00
+    ##  5 2016-06-09 13:00:00 2016-06-09 17:30:00
+    ##  6 2021-05-17 12:45:00 2021-05-17 14:51:00
+    ##  7 2011-08-03 13:10:00 2011-08-03 14:30:00
+    ##  8 2014-05-22 12:30:00 2014-05-22 14:30:00
+    ##  9 2024-08-03 10:40:00 2024-08-03 11:15:00
+    ## 10 2021-06-02 14:30:00 2021-06-02 15:12:00
+    ## # ℹ 2,795 more rows
 
 ## Join the tables
 
@@ -411,6 +441,35 @@ occTrans <- lepiRaw %>%
 #occTrans %>% 
 #  print(n = 1, width = Inf)
 ```
+
+``` r
+sectionEvent %>% 
+  mutate(year = year(eventDate)) %>% 
+  group_by(year) %>% 
+  summarise(n())
+```
+
+    ## # A tibble: 18 × 2
+    ##     year `n()`
+    ##    <dbl> <int>
+    ##  1  2009  1065
+    ##  2  2010  1125
+    ##  3  2011   940
+    ##  4  2012  1980
+    ##  5  2013  3040
+    ##  6  2014  3108
+    ##  7  2015  3020
+    ##  8  2016  3060
+    ##  9  2017  3120
+    ## 10  2018  3100
+    ## 11  2019  3007
+    ## 12  2020  3110
+    ## 13  2021  3100
+    ## 14  2022  4199
+    ## 15  2023  4219
+    ## 16  2024  4213
+    ## 17  2025  4961
+    ## 18  2026  5022
 
 # Further arranging of the data to the BMS format
 
@@ -458,7 +517,7 @@ lepiCountTab %>%
   print(n = Inf)
 ```
 
-    ## # A tibble: 61 × 1
+    ## # A tibble: 60 × 1
     ##    species_name             
     ##    <chr>                    
     ##  1 Aglais io                
@@ -515,13 +574,12 @@ lepiCountTab %>%
     ## 52 Pontia edusa             
     ## 53 Pyrgus malvae            
     ## 54 Satyrium w-album         
-    ## 55 Scolitantides orion      
-    ## 56 Speyeria aglaja          
-    ## 57 Thymelicus lineola       
-    ## 58 Vanessa atalanta         
-    ## 59 Vanessa cardui           
-    ## 60 Zygaena exulans          
-    ## 61 Zygaena filipendulae
+    ## 55 Speyeria aglaja          
+    ## 56 Thymelicus lineola       
+    ## 57 Vanessa atalanta         
+    ## 58 Vanessa cardui           
+    ## 59 Zygaena exulans          
+    ## 60 Zygaena filipendulae
 
 ``` r
 lepiCountTab <- lepiCountTab %>% 
@@ -534,7 +592,7 @@ The butterfly count table is now ready.
 lepiCountTab
 ```
 
-    ## # A tibble: 17,257 × 6
+    ## # A tibble: 17,256 × 6
     ##    visit_ID        transect_ID section_ID date                species_name count
     ##    <chr>           <chr>       <chr>      <dttm>              <chr>        <dbl>
     ##  1 00161ef1-3471-… 20cb4183-0… 154dfcd1-… 2011-06-30 00:00:00 Lasiommata …     1
@@ -547,7 +605,7 @@ lepiCountTab
     ##  8 00161ef1-3471-… 20cb4183-0… 9deaa4a8-… 2011-06-30 00:00:00 Lasiommata …     3
     ##  9 00161ef1-3471-… 20cb4183-0… 9deaa4a8-… 2011-06-30 00:00:00 Plebejus ar…     1
     ## 10 00161ef1-3471-… 20cb4183-0… aa351fa3-… 2011-06-30 00:00:00 Lasiommata …     3
-    ## # ℹ 17,247 more rows
+    ## # ℹ 17,246 more rows
 
 ## Arrange a monitoring visit table
 
@@ -595,18 +653,18 @@ monVisTabSection
     ## # A tibble: 11,654 × 11
     ##    visit_ID       recorder_id transect_ID section date                start_time
     ##    <chr>          <chr>       <chr>       <chr>   <dttm>              <chr>     
-    ##  1 6c705183-d619… 2f0ccd4f-a… d53aef1f-7… dfb927… 2013-07-23 00:00:00 11:45:00  
-    ##  2 cdb21341-4660… 2f0ccd4f-a… d53aef1f-7… dfb927… 2014-08-27 00:00:00 12:10:00  
-    ##  3 30792c0e-6072… 2f0ccd4f-a… d53aef1f-7… dfb927… 2015-07-04 00:00:00 12:00:00  
-    ##  4 730f2f1c-3968… 2f0ccd4f-a… d53aef1f-7… dfb927… 2018-07-10 00:00:00 12:21:00  
-    ##  5 46ef2c75-b040… 2f0ccd4f-a… d53aef1f-7… dfb927… 2021-08-21 00:00:00 15:43:00  
-    ##  6 5a5062fa-3e84… 2f0ccd4f-a… d53aef1f-7… efc706… 2019-08-26 00:00:00 16:18:00  
-    ##  7 8b2bcc9e-5e47… 2f0ccd4f-a… d53aef1f-7… efc706… 2021-07-01 00:00:00 15:47:00  
-    ##  8 6c705183-d619… 2f0ccd4f-a… d53aef1f-7… fff25b… 2013-07-23 00:00:00 12:07:00  
-    ##  9 5a5062fa-3e84… 2f0ccd4f-a… d53aef1f-7… fff25b… 2019-08-26 00:00:00 16:23:00  
-    ## 10 eec203f8-d51a… 2f0ccd4f-a… d53aef1f-7… fff25b… 2020-07-15 00:00:00 16:25:00  
+    ##  1 1d38565e-70a6… 812b2ba2-5… e485f5da-4… a6e79a… 2021-08-22 00:00:00 14:19:00  
+    ##  2 3fda05ec-f877… e14778ce-3… 35e74e81-e… 3bbcc2… 2023-05-12 00:00:00 09:40:00  
+    ##  3 7af71d64-a894… ce3db7f3-8… b42e2807-9… 75c081… 2021-06-30 00:00:00 11:17:00  
+    ##  4 c49a4d0c-b20c… a6495896-d… 27a24f9d-2… 21aa0e… 2017-05-26 00:00:00 16:08:00  
+    ##  5 d150f63a-1be0… e67031d2-1… df94d08e-b… 6e79ab… 2009-06-29 00:00:00 14:21:00  
+    ##  6 ddca2859-73ec… a939d930-1… e3756fff-2… feef5a… 2018-06-09 00:00:00 12:12:00  
+    ##  7 e61cde7d-5e0c… 6a478010-e… a082628c-6… 4e4dba… 2015-07-20 00:00:00 16:00:00  
+    ##  8 36287b4e-1c42… e67031d2-1… 67ebbd07-3… dba92d… 2009-07-22 00:00:00 10:33:00  
+    ##  9 9b1a13dc-a176… 99c120bf-8… 7bb92922-4… 01328f… 2020-05-25 00:00:00 15:44:00  
+    ## 10 b26bfbc4-1143… f7cffa74-5… e93b061a-7… a0454e… 2010-07-25 00:00:00 18:23:00  
     ## # ℹ 11,644 more rows
-    ## # ℹ 5 more variables: end_time <chr>, temperature <dbl>, cloud <dbl>,
+    ## # ℹ 5 more variables: end_time <chr>, temperature <chr>, cloud <chr>,
     ## #   wind <lgl>, completed <dbl>
 
 Then the corresponding operation on the transect level (survey square).
@@ -646,7 +704,17 @@ monVisTabTransect <- monVisTabTransect %>%
             cloud = mean(cloud),
             wind = mean(wind),
             completed = mean(completed))
-   
+```
+
+    ## Warning: There were 3618 warnings in `summarise()`.
+    ## The first warning was:
+    ## ℹ In argument: `temperature = mean(temperature)`.
+    ## ℹ In group 1: `visit_ID = "00161ef1-3471-4aba-9b0d-b69ffcf8fdca"`.
+    ## Caused by warning in `mean.default()`:
+    ## ! argument is not numeric or logical: returning NA
+    ## ℹ Run `dplyr::last_dplyr_warnings()` to see the 3617 remaining warnings.
+
+``` r
 monVisTabTransect
 ```
 
@@ -661,8 +729,8 @@ monVisTabTransect
     ##  6 00c6d260-b25… ef323094-1… 33db66ae-4… 2021-06-02 00:00:00 14:30:00   15:12:00
     ##  7 00ef24d4-ca4… 99c120bf-8… 7bb92922-4… 2014-07-10 00:00:00 14:54:00   16:38:00
     ##  8 013b0437-4d4… 2b780a04-1… a2834b8c-8… 2019-06-29 00:00:00 13:30:00   14:30:00
-    ##  9 013fd8ae-799… <NA>        8d59235c-8… 2023-08-05 00:00:00 <NA>       <NA>    
-    ## 10 01725b60-2f1… <NA>        4d09c65d-8… 2023-08-02 00:00:00 <NA>       <NA>    
+    ##  9 013fd8ae-799… f35304ca-9… 8d59235c-8… 2023-08-05 00:00:00 08:35:00   09:50:00
+    ## 10 01725b60-2f1… c2f4a043-e… 4d09c65d-8… 2023-08-02 00:00:00 07:15:00   10:40:00
     ## # ℹ 1,799 more rows
     ## # ℹ 4 more variables: temperature <dbl>, cloud <dbl>, wind <dbl>,
     ## #   completed <dbl>
@@ -789,26 +857,26 @@ tempSection <- siteGeoInfoTab %>%
 tempSection
 ```
 
-    ## Simple feature collection with 1900 features and 2 fields
+    ## Simple feature collection with 1904 features and 2 fields
     ## Active geometry column: geometry
     ## Geometry type: POINT
     ## Dimension:     XY
     ## Bounding box:  xmin: 5.104642 ymin: 58.05901 xmax: 13.18148 ymax: 64.92705
     ## Geodetic CRS:  WGS 84
-    ## # A tibble: 1,900 × 6
+    ## # A tibble: 1,904 × 6
     ##    transect_ID       section      footprintWKT.section               start
     ##  * <chr>             <chr>            <LINESTRING [°]>         <POINT [°]>
-    ##  1 d53aef1f-7502-47… dfb927… (5.221583 59.39742, 5.22… (5.221583 59.39742)
-    ##  2 d53aef1f-7502-47… efc706… (5.221583 59.39742, 5.22… (5.221583 59.39742)
-    ##  3 d53aef1f-7502-47… fff25b… (5.221911 59.39699, 5.22… (5.221911 59.39699)
-    ##  4 d53aef1f-7502-47… 316c21… (5.223379 59.39645, 5.22… (5.223379 59.39645)
-    ##  5 d53aef1f-7502-47… e07338… (5.224109 59.39617, 5.22… (5.224109 59.39617)
-    ##  6 d53aef1f-7502-47… 34a6ae… (5.224726 59.39583, 5.22… (5.224726 59.39583)
-    ##  7 d53aef1f-7502-47… 17696e… (5.225234 59.39545, 5.22… (5.225234 59.39545)
-    ##  8 d53aef1f-7502-47… cc8b58… (5.225234 59.39545, 5.22… (5.225234 59.39545)
-    ##  9 d53aef1f-7502-47… b191a5… (5.226234 59.39467, 5.22… (5.226234 59.39467)
-    ## 10 d53aef1f-7502-47… 0628de… (5.226706 59.39428, 5.22… (5.226706 59.39428)
-    ## # ℹ 1,890 more rows
+    ##  1 e485f5da-4acc-4f… a6e79a… (11.57509 59.38871, 11.5… (11.57509 59.38871)
+    ##  2 35e74e81-e913-40… 3bbcc2… (5.676368 60.07435, 5.67… (5.676368 60.07435)
+    ##  3 b42e2807-99c2-46… 75c081… (10.74226 63.57423, 10.7… (10.74226 63.57423)
+    ##  4 27a24f9d-2395-45… 21aa0e… (11.87072 59.72764, 11.8… (11.87072 59.72764)
+    ##  5 df94d08e-b569-4e… 6e79ab… (11.29375 59.68796, 11.2… (11.29375 59.68796)
+    ##  6 e3756fff-25d6-43… feef5a… (10.94428 59.53581, 10.9… (10.94428 59.53581)
+    ##  7 a082628c-6fa4-47… 4e4dba… (11.27079 59.37991, 11.2… (11.27079 59.37991)
+    ##  8 67ebbd07-30b9-4c… dba92d… (10.3272 59.34154, 10.32…  (10.3272 59.34154)
+    ##  9 7bb92922-409e-45… 01328f… (7.397294 58.24628, 7.39… (7.397294 58.24628)
+    ## 10 e93b061a-7627-42… a0454e… (10.48315 62.92627, 10.4… (10.48315 62.92627)
+    ## # ℹ 1,894 more rows
     ## # ℹ 2 more variables: end <POINT [°]>, geometry <POINT [°]>
 
 ``` r
@@ -874,20 +942,20 @@ siteGeoInfoTab <- siteGeoInfoTab %>%
 siteGeoInfoTab
 ```
 
-    ## # A tibble: 1,900 × 10
+    ## # A tibble: 1,904 × 10
     ##    transect_ID          section_ID lon_start_point lat_start_point lon_end_point
     ##    <chr>                <chr>                <dbl>           <dbl>         <dbl>
-    ##  1 d53aef1f-7502-4724-… dfb9272e-…            5.22            59.4          5.22
-    ##  2 d53aef1f-7502-4724-… efc706a7-…            5.22            59.4          5.22
-    ##  3 d53aef1f-7502-4724-… fff25b5b-…            5.22            59.4          5.22
-    ##  4 d53aef1f-7502-4724-… 316c2185-…            5.22            59.4          5.22
-    ##  5 d53aef1f-7502-4724-… e0733813-…            5.22            59.4          5.22
-    ##  6 d53aef1f-7502-4724-… 34a6aebd-…            5.22            59.4          5.22
-    ##  7 d53aef1f-7502-4724-… 17696e5a-…            5.23            59.4          5.22
-    ##  8 d53aef1f-7502-4724-… cc8b5806-…            5.23            59.4          5.23
-    ##  9 d53aef1f-7502-4724-… b191a51d-…            5.23            59.4          5.23
-    ## 10 d53aef1f-7502-4724-… 0628debb-…            5.23            59.4          5.23
-    ## # ℹ 1,890 more rows
+    ##  1 e485f5da-4acc-4feb-… a6e79a74-…           11.6             59.4         11.6 
+    ##  2 35e74e81-e913-40e8-… 3bbcc219-…            5.68            60.1          5.68
+    ##  3 b42e2807-99c2-46a4-… 75c081e2-…           10.7             63.6         10.7 
+    ##  4 27a24f9d-2395-45d8-… 21aa0e04-…           11.9             59.7         11.9 
+    ##  5 df94d08e-b569-4e7d-… 6e79ab12-…           11.3             59.7         11.3 
+    ##  6 e3756fff-25d6-430c-… feef5ab9-…           10.9             59.5         10.9 
+    ##  7 a082628c-6fa4-4763-… 4e4dbab6-…           11.3             59.4         11.3 
+    ##  8 67ebbd07-30b9-4c6d-… dba92d8e-…           10.3             59.3         10.3 
+    ##  9 7bb92922-409e-450a-… 01328f68-…            7.40            58.2          7.40
+    ## 10 e93b061a-7627-423c-… a0454e07-…           10.5             62.9         10.5 
+    ## # ℹ 1,894 more rows
     ## # ℹ 5 more variables: lat_end_point <dbl>, lon_centroid <dbl>,
     ## #   lat_centroid <dbl>, SRID_for_all_coordinates <dbl>, monitoring_type <dbl>
 
@@ -921,20 +989,20 @@ habTypeTab <- occTrans %>%
 habTypeTab
 ```
 
-    ## # A tibble: 1,901 × 3
+    ## # A tibble: 1,904 × 3
     ##    transect_ID                          section_ID                  habitat_Type
     ##    <chr>                                <chr>                       <chr>       
-    ##  1 d53aef1f-7502-4724-9be7-dd49f44dce59 dfb9272e-be2a-4a7e-b882-4c… grassland   
-    ##  2 d53aef1f-7502-4724-9be7-dd49f44dce59 efc706a7-9cef-4199-b5bf-5f… grassland   
-    ##  3 d53aef1f-7502-4724-9be7-dd49f44dce59 fff25b5b-7a7c-4fcc-a927-cb… grassland   
-    ##  4 d53aef1f-7502-4724-9be7-dd49f44dce59 316c2185-30c1-4077-9f39-52… grassland   
-    ##  5 d53aef1f-7502-4724-9be7-dd49f44dce59 e0733813-696e-4ec5-9986-d9… grassland   
-    ##  6 d53aef1f-7502-4724-9be7-dd49f44dce59 34a6aebd-a193-4851-a46b-98… grassland   
-    ##  7 d53aef1f-7502-4724-9be7-dd49f44dce59 17696e5a-5f7a-4a2b-b879-b3… grassland   
-    ##  8 d53aef1f-7502-4724-9be7-dd49f44dce59 cc8b5806-0a52-4d58-8a6c-73… grassland   
-    ##  9 d53aef1f-7502-4724-9be7-dd49f44dce59 b191a51d-6385-43d5-98a0-23… grassland   
-    ## 10 d53aef1f-7502-4724-9be7-dd49f44dce59 0628debb-a252-4e14-ba19-0e… grassland   
-    ## # ℹ 1,891 more rows
+    ##  1 e485f5da-4acc-4feb-b9cd-6a10486048bb a6e79a74-cbef-46f0-8107-cb… Forest      
+    ##  2 35e74e81-e913-40e8-9c29-73b71d715fb7 3bbcc219-ed55-4b57-9732-70… Grassland   
+    ##  3 b42e2807-99c2-46a4-8b87-f94ce6ac11e4 75c081e2-1528-4877-ab96-e8… Grassland   
+    ##  4 27a24f9d-2395-45d8-bf83-4f58afb265dc 21aa0e04-2f05-452a-a48a-8e… Forest      
+    ##  5 df94d08e-b569-4e7d-b30c-dacb53e6fb03 6e79ab12-1361-441c-839f-96… Grassland   
+    ##  6 e3756fff-25d6-430c-b910-25dd1eea669b feef5ab9-00bd-4769-a267-20… Forest      
+    ##  7 a082628c-6fa4-4763-9fc0-23d562e9f33e 4e4dbab6-1efd-4be2-88ac-19… Grassland   
+    ##  8 67ebbd07-30b9-4c6d-8a7f-c14f1723e5c2 dba92d8e-1fca-4b22-b30b-66… Grassland   
+    ##  9 7bb92922-409e-450a-bba7-433a911c2588 01328f68-c3d5-4e8d-8905-51… Grassland   
+    ## 10 e93b061a-7627-423c-bbab-c76faffb0bdb a0454e07-9d22-4329-bc3f-0e… Grassland   
+    ## # ℹ 1,894 more rows
 
 ## Arrange a species name table
 
@@ -954,20 +1022,20 @@ speciesNameTab <- occTrans %>%
 speciesNameTab
 ```
 
-    ## # A tibble: 61 × 3
-    ##    national_species_latin   fauna_europea_species_latin local_species_norwegian 
-    ##    <chr>                    <chr>                       <chr>                   
-    ##  1 Pieris brassicae         Pieris brassicae            Stor Kålsommerfugl      
-    ##  2 Polyommatus icarus       Polyommatus icarus          Tiriltungeblåvinge      
-    ##  3 Pieris napi              Pieris napi                 Rapssommerfugl          
-    ##  4 Vanessa cardui           Vanessa cardui              Tistelsommerfugl        
-    ##  5 Plebejus argus/idas      Plebejus argus/idas         Argusblåvinge/Idasblåvi…
-    ##  6 Speyeria aglaja          Speyeria aglaja             Aglajaperlemorvinge     
-    ##  7 Gonepteryx rhamni        Gonepteryx rhamni           Sitronsommerfugl        
-    ##  8 Callophrys rubi          Callophrys rubi             Grønnstjertvinge        
-    ##  9 Boloria selene           Boloria selene              Brunflekket Perlemorvin…
-    ## 10 Lasiommata petropolitana Lasiommata petropolitana    Bergringvinge           
-    ## # ℹ 51 more rows
+    ## # A tibble: 60 × 3
+    ##    national_species_latin fauna_europea_species_latin local_species_norwegian   
+    ##    <chr>                  <chr>                       <chr>                     
+    ##  1 Plebejus argus/idas    Plebejus argus/idas         Argusblåvinge/Idasblåvinge
+    ##  2 Gonepteryx rhamni      Gonepteryx rhamni           Sitronsommerfugl          
+    ##  3 Pieris napi            Pieris napi                 Rapssommerfugl            
+    ##  4 Callophrys rubi        Callophrys rubi             Grønnstjertvinge          
+    ##  5 Aglais urticae         Aglais urticae              Neslesommerfugl           
+    ##  6 Polyommatus amandus    Polyommatus amandus         Sølvblåvinge              
+    ##  7 Aphantopus hyperantus  Aphantopus hyperantus       Gullringvinge             
+    ##  8 Melitaea athalia       Melitaea athalia            Marimjellerutevinge       
+    ##  9 Boloria selene         Boloria selene              Brunflekket Perlemorvinge 
+    ## 10 Ochlodes sylvanus      Ochlodes sylvanus           Engsmyger                 
+    ## # ℹ 50 more rows
 
 # Check the min and max dates for the data
 
@@ -1003,7 +1071,7 @@ write_csv(lepiCountTab,
 
     ## Warning: The `path` argument of `write_csv()` is deprecated as of readr 1.4.0.
     ## ℹ Please use the `file` argument instead.
-    ## This warning is displayed once every 8 hours.
+    ## This warning is displayed once per session.
     ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
     ## generated.
 
@@ -1026,107 +1094,241 @@ write_csv(speciesNameTab,
 
 ## Impute zero counts
 
-As of the GBIF data export in 2023 (dataset version 1.5), we don’t
-include zeroes (absences) in our dataset. These can be imputed by
-filling in zeroes of all the on recorded species.
-
-We can reuse the existing method for this, when we had zeroes in the
-dataset.
+We don’t include zeroes (absences) in our dataset. We can use the
+taxonomic scope that is registered for the dataset using the Humboldt
+extention for ecological inventories. This (may) include more species
+than has ever been recorded in the dataset.
 
 ``` r
-uniqueVisits <- lepiCountTab %>% 
-  select(visit_ID,
-         transect_ID,
-         section_ID,
-         date) %>% 
+tick_list_raw <- read_delim("GBIF_data/humboldtecologicalinventory.txt",
+                            delim = "\t",
+                            locale = locale(encoding = "UTF-8"))
+```
+
+    ## Rows: 55509 Columns: 5
+    ## ── Column specification ────────────────────────────────────────────────────────
+    ## Delimiter: "\t"
+    ## chr (3): id, targetTaxonomicScope, excludedTaxonomicScope
+    ## lgl (2): isTaxonomicScopeFullyReported, isAbsenceReported
+    ## 
+    ## ℹ Use `spec()` to retrieve the full column specification for this data.
+    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+
+This contains all potentially observed species in the
+“targetTaxonomicScope” column, separated by a pipe sign ” \| “.
+
+``` r
+tick_list_raw
+```
+
+    ## # A tibble: 55,509 × 5
+    ##    id         targetTaxonomicScope excludedTaxonomicScope isTaxonomicScopeFull…¹
+    ##    <chr>      <chr>                <chr>                  <lgl>                 
+    ##  1 00004674-… Adscita statices | … Apis mellifera         TRUE                  
+    ##  2 00007c99-… Adscita statices | … Apis mellifera         TRUE                  
+    ##  3 0000954f-… Adscita statices | … Apis mellifera         TRUE                  
+    ##  4 0000d64c-… Adscita statices | … Apis mellifera         TRUE                  
+    ##  5 00010ed1-… Adscita statices | … Apis mellifera         TRUE                  
+    ##  6 000183ed-… Adscita statices | … Apis mellifera         TRUE                  
+    ##  7 00024a9d-… Adscita statices | … Apis mellifera         TRUE                  
+    ##  8 000279e0-… Adscita statices | … Apis mellifera         TRUE                  
+    ##  9 00039930-… Adscita statices | … Apis mellifera         TRUE                  
+    ## 10 0003b6b5-… Adscita statices | … Apis mellifera         TRUE                  
+    ## # ℹ 55,499 more rows
+    ## # ℹ abbreviated name: ¹​isTaxonomicScopeFullyReported
+    ## # ℹ 1 more variable: isAbsenceReported <lgl>
+
+This is tied to every eventID by the column “id”. We could principle
+have different taxonomic scopes (tick-lists) for different transect
+walks, but in this dataset the tick-list is the same for every transect
+walk. Essentially all day-active butterflies and all Bumblebee species
+in Norway.
+
+``` r
+tick_list_raw |> 
+  select(targetTaxonomicScope) |> 
   distinct()
-
-#superfluous in the current version
-lepiCountTabNoZeroes  <- lepiCountTab %>% 
-  filter(count > 0)
 ```
 
-Instead of storing 2.4 million rows, we are suddenly down to 23.5
-thousand individual surveys, and a little over 9 thousand non zero
-observation, with no loss of information. We store this in separate
-csv-files. We already have all species names stored in the species
-table.
+    ## # A tibble: 1 × 1
+    ##   targetTaxonomicScope                                                          
+    ##   <chr>                                                                         
+    ## 1 Adscita statices | Aglais io | Aglais urticae | Agriades aquilo | Agriades op…
+
+We split out the species names into a “longer” format with every
+transect walk id and species name on a separate row. Here we show how to
+limit the tick-list to butterflies, which can be defined as as
+everything that is not part of genus “Bombus”.
 
 ``` r
-write_csv(uniqueVisits,
-          path = "out/uniqueVisits.csv")
-
-write_csv(lepiCountTabNoZeroes,
-          path = "out/ButterflyCountDataTableNoZeroes.csv")
+tick_list_lepidoptera <- tick_list_raw |> 
+  select(id,
+         scientificName = targetTaxonomicScope) |> 
+  separate_longer_delim(cols = scientificName,
+                        delim = " | ") |> 
+  filter(!grepl("Bombus", scientificName)) |> 
+  filter(!grepl("Apis", scientificName)) #adding Apis mellifera that might possibly be included in the future 
 ```
-
-## Recreate the zero counts
-
-Here is how to restore the full data, with zeroes. We start with reading
-in the csv files for completeness. Note that we also read in the full
-table of species names.
 
 ``` r
-uniqueVisits <- read_csv("out/uniqueVisits.csv")
+tick_list_lepidoptera
 ```
 
-    ## Rows: 11654 Columns: 4
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr  (3): visit_ID, transect_ID, section_ID
-    ## dttm (1): date
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+    ## # A tibble: 5,994,972 × 2
+    ##    id                                   scientificName        
+    ##    <chr>                                <chr>                 
+    ##  1 00004674-02cf-4bf7-9890-0adc41bfa4b1 Adscita statices      
+    ##  2 00004674-02cf-4bf7-9890-0adc41bfa4b1 Aglais io             
+    ##  3 00004674-02cf-4bf7-9890-0adc41bfa4b1 Aglais urticae        
+    ##  4 00004674-02cf-4bf7-9890-0adc41bfa4b1 Agriades aquilo       
+    ##  5 00004674-02cf-4bf7-9890-0adc41bfa4b1 Agriades optilete     
+    ##  6 00004674-02cf-4bf7-9890-0adc41bfa4b1 Agriades orbitulus    
+    ##  7 00004674-02cf-4bf7-9890-0adc41bfa4b1 Anthocharis cardamines
+    ##  8 00004674-02cf-4bf7-9890-0adc41bfa4b1 Apatura iris          
+    ##  9 00004674-02cf-4bf7-9890-0adc41bfa4b1 Aphantopus hyperantus 
+    ## 10 00004674-02cf-4bf7-9890-0adc41bfa4b1 Aporia crataegi       
+    ## # ℹ 5,994,962 more rows
+
+The “id” column in this table corresponds to the “eventID” in the event
+table from GBIF. As an example, we join this with parts of the
+‘occTrans’ table created earlier.
 
 ``` r
-lepiCountTabNoZeroes <- read_csv("out/ButterflyCountDataTableNoZeroes.csv")
+lepi_present <- occTrans |> 
+  select(eventID,
+         scientificName,
+         individualCount,
+         occurrenceStatus)
 ```
-
-    ## Rows: 17257 Columns: 6
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr  (4): visit_ID, transect_ID, section_ID, species_name
-    ## dbl  (1): count
-    ## dttm (1): date
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 
 ``` r
-speciesNameTab <- read_csv("out/SpeciesNameTable.csv")
+lepi_with_zeroes <- lepi_present |> 
+  full_join(tick_list_lepidoptera,
+             by = c("eventID" = "id",
+                    "scientificName" = "scientificName")) |> 
+  mutate(individualCount = coalesce(individualCount, 0),
+         occurrenceStatus = coalesce(occurrenceStatus, 'absent')) |> 
+  arrange(eventID, scientificName)
 ```
 
-    ## Rows: 61 Columns: 3
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr (3): national_species_latin, fauna_europea_species_latin, local_species_...
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
-We then expand all combinations of species and survey times.
+And here is the complete records for one transect walk (section),
+including all zero accounts of the other butterflies. Adapt this example
+to your own needs.
 
 ``` r
-zeroesToJoin <- speciesNameTab %>% 
-  select(species_name = national_species_latin) %>% 
-  cross_join(uniqueVisits)
+lepi_with_zeroes |> 
+  filter(eventID == '21c3285b-4810-473d-8ba3-31fce36e1a12') |> 
+  print(n = Inf)
 ```
 
-And join these to the records with non-zero counts.
-
-``` r
-lepiCountTabRecreatedZeroes <- zeroesToJoin %>% 
-  left_join(lepiCountTabNoZeroes) %>% 
-  mutate(count = coalesce(count, 0)) %>% 
-  select(visit_ID,
-         transect_ID,
-         section_ID,
-         date,
-         species_name,
-         count) %>% 
-    arrange(visit_ID, transect_ID, section_ID, date, species_name)
-```
-
-    ## Joining with `by = join_by(species_name, visit_ID, transect_ID, section_ID,
-    ## date)`
+    ## # A tibble: 108 × 4
+    ##     eventID                      scientificName individualCount occurrenceStatus
+    ##     <chr>                        <chr>                    <dbl> <chr>           
+    ##   1 21c3285b-4810-473d-8ba3-31f… Adscita stati…               0 absent          
+    ##   2 21c3285b-4810-473d-8ba3-31f… Aglais io                    0 absent          
+    ##   3 21c3285b-4810-473d-8ba3-31f… Aglais urticae               0 absent          
+    ##   4 21c3285b-4810-473d-8ba3-31f… Agriades aqui…               0 absent          
+    ##   5 21c3285b-4810-473d-8ba3-31f… Agriades opti…               0 absent          
+    ##   6 21c3285b-4810-473d-8ba3-31f… Agriades orbi…               0 absent          
+    ##   7 21c3285b-4810-473d-8ba3-31f… Anthocharis c…               0 absent          
+    ##   8 21c3285b-4810-473d-8ba3-31f… Apatura iris                 0 absent          
+    ##   9 21c3285b-4810-473d-8ba3-31f… Aphantopus hy…               0 absent          
+    ##  10 21c3285b-4810-473d-8ba3-31f… Aporia cratae…               0 absent          
+    ##  11 21c3285b-4810-473d-8ba3-31f… Araschnia lev…               0 absent          
+    ##  12 21c3285b-4810-473d-8ba3-31f… Argynnis paph…               2 present         
+    ##  13 21c3285b-4810-473d-8ba3-31f… Aricia artaxe…               0 absent          
+    ##  14 21c3285b-4810-473d-8ba3-31f… Aricia nicias                0 absent          
+    ##  15 21c3285b-4810-473d-8ba3-31f… Boloria aquil…               0 absent          
+    ##  16 21c3285b-4810-473d-8ba3-31f… Boloria chari…               0 absent          
+    ##  17 21c3285b-4810-473d-8ba3-31f… Boloria eunom…               0 absent          
+    ##  18 21c3285b-4810-473d-8ba3-31f… Boloria euphr…               0 absent          
+    ##  19 21c3285b-4810-473d-8ba3-31f… Boloria freija               0 absent          
+    ##  20 21c3285b-4810-473d-8ba3-31f… Boloria frigga               0 absent          
+    ##  21 21c3285b-4810-473d-8ba3-31f… Boloria impro…               0 absent          
+    ##  22 21c3285b-4810-473d-8ba3-31f… Boloria napaea               0 absent          
+    ##  23 21c3285b-4810-473d-8ba3-31f… Boloria polar…               0 absent          
+    ##  24 21c3285b-4810-473d-8ba3-31f… Boloria selene               0 absent          
+    ##  25 21c3285b-4810-473d-8ba3-31f… Boloria thore                0 absent          
+    ##  26 21c3285b-4810-473d-8ba3-31f… Brenthis ino                 0 absent          
+    ##  27 21c3285b-4810-473d-8ba3-31f… Callophrys ru…               0 absent          
+    ##  28 21c3285b-4810-473d-8ba3-31f… Carterocephal…               0 absent          
+    ##  29 21c3285b-4810-473d-8ba3-31f… Carterocephal…               0 absent          
+    ##  30 21c3285b-4810-473d-8ba3-31f… Celastrina ar…               0 absent          
+    ##  31 21c3285b-4810-473d-8ba3-31f… Coenonympha a…               0 absent          
+    ##  32 21c3285b-4810-473d-8ba3-31f… Coenonympha h…               0 absent          
+    ##  33 21c3285b-4810-473d-8ba3-31f… Coenonympha p…               0 absent          
+    ##  34 21c3285b-4810-473d-8ba3-31f… Coenonympha t…               0 absent          
+    ##  35 21c3285b-4810-473d-8ba3-31f… Colias croceus               0 absent          
+    ##  36 21c3285b-4810-473d-8ba3-31f… Colias hecla                 0 absent          
+    ##  37 21c3285b-4810-473d-8ba3-31f… Colias palaeno               0 absent          
+    ##  38 21c3285b-4810-473d-8ba3-31f… Colias tyche                 0 absent          
+    ##  39 21c3285b-4810-473d-8ba3-31f… Cupido minimus               0 absent          
+    ##  40 21c3285b-4810-473d-8ba3-31f… Cyaniris semi…               0 absent          
+    ##  41 21c3285b-4810-473d-8ba3-31f… Erebia disa                  0 absent          
+    ##  42 21c3285b-4810-473d-8ba3-31f… Erebia embla                 0 absent          
+    ##  43 21c3285b-4810-473d-8ba3-31f… Erebia ligea                 0 absent          
+    ##  44 21c3285b-4810-473d-8ba3-31f… Erebia medusa                0 absent          
+    ##  45 21c3285b-4810-473d-8ba3-31f… Erebia pandro…               0 absent          
+    ##  46 21c3285b-4810-473d-8ba3-31f… Erynnis tages                0 absent          
+    ##  47 21c3285b-4810-473d-8ba3-31f… Eumedonia eum…               0 absent          
+    ##  48 21c3285b-4810-473d-8ba3-31f… Euphydryas id…               0 absent          
+    ##  49 21c3285b-4810-473d-8ba3-31f… Fabriciana ad…               0 absent          
+    ##  50 21c3285b-4810-473d-8ba3-31f… Fabriciana ni…               0 absent          
+    ##  51 21c3285b-4810-473d-8ba3-31f… Favonius quer…               0 absent          
+    ##  52 21c3285b-4810-473d-8ba3-31f… Glaucopsyche …               0 absent          
+    ##  53 21c3285b-4810-473d-8ba3-31f… Gonepteryx rh…               1 present         
+    ##  54 21c3285b-4810-473d-8ba3-31f… Hesperia comma               0 absent          
+    ##  55 21c3285b-4810-473d-8ba3-31f… Hipparchia he…               0 absent          
+    ##  56 21c3285b-4810-473d-8ba3-31f… Hipparchia se…               0 absent          
+    ##  57 21c3285b-4810-473d-8ba3-31f… Issoria latho…               0 absent          
+    ##  58 21c3285b-4810-473d-8ba3-31f… Lasiommata ma…               0 absent          
+    ##  59 21c3285b-4810-473d-8ba3-31f… Lasiommata me…               0 absent          
+    ##  60 21c3285b-4810-473d-8ba3-31f… Lasiommata pe…               0 absent          
+    ##  61 21c3285b-4810-473d-8ba3-31f… Lepidoptera s…               0 absent          
+    ##  62 21c3285b-4810-473d-8ba3-31f… Leptidea sina…               0 absent          
+    ##  63 21c3285b-4810-473d-8ba3-31f… Limenitis pop…               0 absent          
+    ##  64 21c3285b-4810-473d-8ba3-31f… Lycaena helle                0 absent          
+    ##  65 21c3285b-4810-473d-8ba3-31f… Lycaena hippo…               0 absent          
+    ##  66 21c3285b-4810-473d-8ba3-31f… Lycaena phlae…               0 absent          
+    ##  67 21c3285b-4810-473d-8ba3-31f… Lycaena virga…               0 absent          
+    ##  68 21c3285b-4810-473d-8ba3-31f… Maniola jurti…               0 absent          
+    ##  69 21c3285b-4810-473d-8ba3-31f… Melitaea atha…               0 absent          
+    ##  70 21c3285b-4810-473d-8ba3-31f… Melitaea cinx…               0 absent          
+    ##  71 21c3285b-4810-473d-8ba3-31f… Melitaea diam…               0 absent          
+    ##  72 21c3285b-4810-473d-8ba3-31f… Nymphalis ant…               0 absent          
+    ##  73 21c3285b-4810-473d-8ba3-31f… Nymphalis pol…               0 absent          
+    ##  74 21c3285b-4810-473d-8ba3-31f… Nymphalis xan…               0 absent          
+    ##  75 21c3285b-4810-473d-8ba3-31f… Ochlodes sylv…               0 absent          
+    ##  76 21c3285b-4810-473d-8ba3-31f… Oeneis bore                  0 absent          
+    ##  77 21c3285b-4810-473d-8ba3-31f… Oeneis jutta                 0 absent          
+    ##  78 21c3285b-4810-473d-8ba3-31f… Oeneis norna                 0 absent          
+    ##  79 21c3285b-4810-473d-8ba3-31f… Papilio macha…               0 absent          
+    ##  80 21c3285b-4810-473d-8ba3-31f… Pararge aeger…               0 absent          
+    ##  81 21c3285b-4810-473d-8ba3-31f… Parnassius ap…               0 absent          
+    ##  82 21c3285b-4810-473d-8ba3-31f… Parnassius mn…               0 absent          
+    ##  83 21c3285b-4810-473d-8ba3-31f… Pieridae spp.                0 absent          
+    ##  84 21c3285b-4810-473d-8ba3-31f… Pieris brassi…               0 absent          
+    ##  85 21c3285b-4810-473d-8ba3-31f… Pieris napi                  0 absent          
+    ##  86 21c3285b-4810-473d-8ba3-31f… Pieris rapae                 0 absent          
+    ##  87 21c3285b-4810-473d-8ba3-31f… Plebejus argu…               1 present         
+    ##  88 21c3285b-4810-473d-8ba3-31f… Plebejus argy…               0 absent          
+    ##  89 21c3285b-4810-473d-8ba3-31f… Polygonia c-a…               0 absent          
+    ##  90 21c3285b-4810-473d-8ba3-31f… Polyommatus a…               0 absent          
+    ##  91 21c3285b-4810-473d-8ba3-31f… Polyommatus i…               0 absent          
+    ##  92 21c3285b-4810-473d-8ba3-31f… Pontia edusa                 0 absent          
+    ##  93 21c3285b-4810-473d-8ba3-31f… Pyrgus alveus                0 absent          
+    ##  94 21c3285b-4810-473d-8ba3-31f… Pyrgus androm…               0 absent          
+    ##  95 21c3285b-4810-473d-8ba3-31f… Pyrgus centau…               0 absent          
+    ##  96 21c3285b-4810-473d-8ba3-31f… Pyrgus malvae                0 absent          
+    ##  97 21c3285b-4810-473d-8ba3-31f… Satyrium w-al…               0 absent          
+    ##  98 21c3285b-4810-473d-8ba3-31f… Scolitantides…               0 absent          
+    ##  99 21c3285b-4810-473d-8ba3-31f… Speyeria agla…               0 absent          
+    ## 100 21c3285b-4810-473d-8ba3-31f… Thecla betulae               0 absent          
+    ## 101 21c3285b-4810-473d-8ba3-31f… Thymelicus li…               0 absent          
+    ## 102 21c3285b-4810-473d-8ba3-31f… Vanessa atala…               0 absent          
+    ## 103 21c3285b-4810-473d-8ba3-31f… Vanessa cardui               0 absent          
+    ## 104 21c3285b-4810-473d-8ba3-31f… Zygaena exula…               0 absent          
+    ## 105 21c3285b-4810-473d-8ba3-31f… Zygaena filip…               0 absent          
+    ## 106 21c3285b-4810-473d-8ba3-31f… Zygaena lonic…               0 absent          
+    ## 107 21c3285b-4810-473d-8ba3-31f… Zygaena oster…               0 absent          
+    ## 108 21c3285b-4810-473d-8ba3-31f… Zygaena viciae               0 absent
